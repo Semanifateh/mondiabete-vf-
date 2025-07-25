@@ -192,8 +192,7 @@ export default function AuthPage() {
       <footer className="bg-[#074652] text-white py-2 mt-auto">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
           <p className="mb-4 md:mb-4 text-2xl">
-            &copy; 2025 MonDiabete. Tous droits réservés.
-          </p>
+            &copy; 2025 MonDiabete.           </p>
 
           <div className="flex space-x-6">
             {/* Twitter */}
