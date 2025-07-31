@@ -1,77 +1,57 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { 
+import {
   Users,
   Search,
   Frown,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
-
-function creerPatient(code: number, nom: string, prenom: string, naissance: string, NSS: string) {
-  return {
-    code: `P${code.toString().padStart(3, "0")}`,
-    nom,
-    prenom,
-    naissance,
-    NSS,
-  };
-}
-
-const patients = [
-  creerPatient(1, "Dupont", "Jean", "1980-04-12", "123584554"),
-  creerPatient(2, "Zahir", "Fatima", "1975-09-23", "6464231651"),
-  creerPatient(3, "Leclerc", "Marc", "1990-02-05", "516161616"),
-  creerPatient(4, "Martin", "Sophie", "1985-07-19", "516161617"),
-  creerPatient(5, "Bernard", "Thomas", "1978-11-03", "516161618"),
-  creerPatient(6, "Petit", "Camille", "1995-01-28", "516161619"),
-  creerPatient(7, "Robert", "Émilie", "1982-06-15", "516161620"),
-  creerPatient(8, "Richard", "Antoine", "1970-12-22", "516161621"),
-  creerPatient(9, "Durand", "Marie", "1988-03-07", "516161622"),
-  creerPatient(10, "Dubois", "Pierre", "1992-09-14", "516161623"),
-  creerPatient(11, "Moreau", "Lucie", "1973-04-30", "516161624"),
-  creerPatient(12, "Laurent", "Nicolas", "1987-08-11", "516161625"),
-  creerPatient(13, "Simon", "Isabelle", "1991-05-25", "516161626"),
-  creerPatient(14, "Michel", "Paul", "1976-10-09", "516161627"),
-  creerPatient(15, "Lefevre", "Julie", "1984-02-18", "516161628"),
-];
+import { fetchPatients, Patient } from "./fakePatients";
 
 export default function ListePatients() {
+  const [patients, setPatients] = useState<Patient[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortConfig, setSortConfig] = useState({ key: "code", direction: "asc" });
+  const [sortConfig, setSortConfig] = useState<{ key: keyof Patient; direction: "asc" | "desc" }>({
+    key: "code",
+    direction: "asc",
+  });
+
+  useEffect(() => {
+    fetchPatients().then(setPatients);
+  }, []);
 
   // Filtrer et trier les patients
   const filteredPatients = patients
-    .filter(patient => 
-      patient.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.NSS.toLowerCase().includes(searchTerm.toLowerCase())
+    .filter(
+      (patient) =>
+        patient.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        patient.NSS.toLowerCase().includes(searchTerm.toLowerCase())
     )
     .sort((a, b) => {
-      if (sortConfig.key) {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
-          return sortConfig.direction === "asc" ? -1 : 1;
-        }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-          return sortConfig.direction === "asc" ? 1 : -1;
-        }
+      const key = sortConfig.key;
+      if (a[key] < b[key]) {
+        return sortConfig.direction === "asc" ? -1 : 1;
+      }
+      if (a[key] > b[key]) {
+        return sortConfig.direction === "asc" ? 1 : -1;
       }
       return 0;
     });
 
-  const requestSort = (key: string) => {
-    let direction = "asc";
+  const requestSort = (key: keyof Patient) => {
+    let direction: "asc" | "desc" = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     }
     setSortConfig({ key, direction });
   };
 
-  const getSortIndicator = (key: string) => {
+  const getSortIndicator = (key: keyof Patient) => {
     if (sortConfig.key !== key) return null;
     return sortConfig.direction === "asc" ? "↑" : "↓";
   };
@@ -87,7 +67,7 @@ export default function ListePatients() {
             </div>
             <h1 className="text-3xl font-bold text-teal-800">Liste des Patients</h1>
           </div>
-          
+
           <div className="relative w-full md:w-64">
             <input
               type="text"
@@ -125,54 +105,25 @@ export default function ListePatients() {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-teal-600 text-white">
               <tr>
-                <th 
-                  className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                  onClick={() => requestSort("code")}
-                >
-                  <div className="flex items-center">
-                    Code {getSortIndicator("code")}
-                  </div>
-                </th>
-                <th 
-                  className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                  onClick={() => requestSort("nom")}
-                >
-                  <div className="flex items-center">
-                    Nom {getSortIndicator("nom")}
-                  </div>
-                </th>
-                <th 
-                  className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                  onClick={() => requestSort("prenom")}
-                >
-                  <div className="flex items-center">
-                    Prénom {getSortIndicator("prenom")}
-                  </div>
-                </th>
-                <th 
-                  className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                  onClick={() => requestSort("naissance")}
-                >
-                  <div className="flex items-center">
-                    Naissance {getSortIndicator("naissance")}
-                  </div>
-                </th>
-                <th 
-                  className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                  onClick={() => requestSort("NSS")}
-                >
-                  <div className="flex items-center">
-                    NSS {getSortIndicator("NSS")}
-                  </div>
-                </th>
+                {(["code", "nom", "prenom", "naissance", "NSS"] as (keyof Patient)[]).map((key) => (
+                  <th
+                    key={key}
+                    className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
+                    onClick={() => requestSort(key)}
+                  >
+                    <div className="flex items-center">
+                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortIndicator(key)}
+                    </div>
+                  </th>
+                ))}
                 <th className="py-4 px-6 text-sm font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredPatients.map((patient, index) => (
-                <tr 
+                <tr
                   key={patient.code + patient.NSS + index}
-                  className={`hover:bg-teal-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
+                  className={`hover:bg-teal-50 transition-colors ${index % 2 === 0 ? "bg-white" : "bg-gray-50"}`}
                 >
                   <td className="py-4 px-6 whitespace-nowrap">
                     <div className="flex items-center">
@@ -187,8 +138,8 @@ export default function ListePatients() {
                   <td className="py-4 px-6">{patient.naissance}</td>
                   <td className="py-4 px-6 font-mono">{patient.NSS}</td>
                   <td className="py-4 px-6 text-right">
-                    <Link 
-                      href="/" 
+                    <Link
+                      href="/"
                       className="inline-block text-sm bg-teal-500 hover:bg-teal-600 text-white py-2 px-4 rounded-lg transition-colors"
                     >
                       Voir
@@ -198,7 +149,7 @@ export default function ListePatients() {
               ))}
             </tbody>
           </table>
-          
+
           {filteredPatients.length === 0 && (
             <div className="text-center py-12">
               <Frown className="h-16 w-16 mx-auto text-gray-400" />
@@ -208,16 +159,16 @@ export default function ListePatients() {
           )}
         </div>
 
-        {/* Pagination */}
+        {/* Pagination (non fonctionnelle dans cet exemple) */}
         <div className="flex justify-between items-center mt-6">
           <div className="text-gray-600">
             Affichage de 1 à {Math.min(filteredPatients.length, 10)} sur {filteredPatients.length} patients
           </div>
           <div className="flex space-x-2">
-            <button className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors flex items-center">
+            <button className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors flex items-center" disabled>
               <ChevronLeft className="h-5 w-5 mr-1" /> Précédent
             </button>
-            <button className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors flex items-center">
+            <button className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors flex items-center" disabled>
               Suivant <ChevronRight className="h-5 w-5 ml-1" />
             </button>
           </div>
@@ -226,3 +177,4 @@ export default function ListePatients() {
     </div>
   );
 }
+

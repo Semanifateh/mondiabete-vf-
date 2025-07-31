@@ -1,28 +1,15 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { 
-  Pencil,
-  Mail,
-  Phone,
-  MapPin,
-  Info,
-  FlaskConical,
-  GraduationCap
+  Pencil, Mail, Phone, MapPin, Info, FlaskConical, GraduationCap 
 } from 'lucide-react';
+import { fakeGetProfil } from './fakeProfil';
 
 const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
-  const [userData, setUserData] = useState({
-    name: "Dr. Jean Dupont",
-    title: "Cardiologue",
-    email: "jean.dupont@example.com",
-    phone: "+33 6 12 34 56 78",
-    location: "Paris, France",
-    bio: "Spécialiste en diabétologie-endocrinologie avec plus de 10 ans d'expérience. Passionné par les innovations médicales et les soins personnalisés pour chaque patient.",
-  });
-
+  const [userData, setUserData] = useState<any>(null);
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -38,12 +25,24 @@ const ProfilePage = () => {
     localStorage.setItem('darkMode', darkMode.toString());
   }, [darkMode]);
 
-  const handleInputChange = (e) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await fakeGetProfil();
+      setUserData(data);
+    };
+    fetchData();
+  }, []);
+
+  if (!userData) {
+    return <div className="p-4 text-center">Chargement du profil...</div>;
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setUserData(prev => ({ ...prev, [name]: value }));
+    setUserData((prev: any) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsEditing(false);
   };
@@ -153,7 +152,7 @@ const ProfilePage = () => {
                 <FlaskConical className="h-6 w-6 text-gray-500" />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {['Diabétologie', 'Endocrinologie', 'Éducation thérapeutique', 'Nutrition'].map((specialty, index) => (
+                {userData.specialties.map((specialty: string, index: number) => (
                   <div key={index} className="flex items-center">
                     <div className={`w-3 h-3 rounded-full mr-3 ${darkMode ? 'bg-blue-500' : 'bg-blue-600'}`}></div>
                     <span>{specialty}</span>
@@ -169,17 +168,15 @@ const ProfilePage = () => {
                 <GraduationCap className="h-6 w-6 text-gray-500" />
               </div>
               <div className="space-y-4">
-                {[
-                  { year: "2012", title: "Spécialisation en Diabétologie", institution: "Hôpital Bichat" },
-                  { year: "2015", title: "Doctorat en Médecine", institution: "Université de Paris" },
-                  { year: "2018", title: "Certification en Éducation Thérapeutique du Diabète", institution: "Société Francophone du Diabète" }
-                ].map((item, index) => (
+                {userData.degrees.map((item: any, index: number) => (
                   <div key={index} className="flex">
                     <div className={`flex flex-col items-center mr-4 ${darkMode ? 'text-blue-400' : 'text-blue-600'}`}>
                       <div className="w-8 h-8 rounded-full flex items-center justify-center border-2 border-current">
                         <div className="w-2 h-2 rounded-full bg-current"></div>
                       </div>
-                      {index < 2 && <div className={`h-full w-0.5 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`}></div>}
+                      {index < userData.degrees.length - 1 && (
+                        <div className={`h-full w-0.5 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`}></div>
+                      )}
                     </div>
                     <div className="pb-4">
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${darkMode ? 'bg-blue-900 text-blue-300' : 'bg-blue-100 text-blue-800'}`}>{item.year}</span>
@@ -190,6 +187,7 @@ const ProfilePage = () => {
                 ))}
               </div>
             </div>
+
           </div>
         </div>
       </div>
@@ -198,3 +196,4 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
+

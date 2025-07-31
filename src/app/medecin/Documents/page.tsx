@@ -14,102 +14,13 @@ import {
   HiEye,
   HiDownload,
   HiX,
-  HiCheckCircle,
   HiBeaker,
   HiGlobeAlt,
   HiClipboardList,
   HiShieldCheck
 } from "react-icons/hi";
 
-// Types de documents
-type DocumentType = "Ordonnance" | "Analyse" | "Radiologie" | "Compte Rendu" | "Certificat";
-
-// Interface pour les documents
-interface Document {
-  id: string;
-  title: string;
-  patient: string;
-  type: DocumentType;
-  date: string;
-  size: string;
-  tags: string[];
-}
-
-// Données fictives de documents
-const documents: Document[] = [
-  {
-    id: "ORD-2023-001",
-    title: "Ordonnance antibiotiques",
-    patient: "Jean Dupont",
-    type: "Ordonnance",
-    date: "15/10/2023",
-    size: "120 Ko",
-    tags: ["Infection", "Amoxicilline"]
-  },
-  {
-    id: "RAD-2023-045",
-    title: "Radiographie thorax",
-    patient: "Fatima Zahir",
-    type: "Radiologie",
-    date: "10/10/2023",
-    size: "4.2 Mo",
-    tags: ["Pneumonie", "Suivi"]
-  },
-  {
-    id: "ANA-2023-178",
-    title: "Analyse sanguine complète",
-    patient: "Marc Leclerc",
-    type: "Analyse",
-    date: "08/10/2023",
-    size: "890 Ko",
-    tags: ["Cholestérol", "Glycémie"]
-  },
-  {
-    id: "CR-2023-022",
-    title: "Compte rendu consultation",
-    patient: "Sophie Martin",
-    type: "Compte Rendu",
-    date: "05/10/2023",
-    size: "210 Ko",
-    tags: ["Suivi", "Prescription"]
-  },
-  {
-    id: "CERT-2023-015",
-    title: "Certificat médical",
-    patient: "Thomas Bernard",
-    type: "Certificat",
-    date: "03/10/2023",
-    size: "95 Ko",
-    tags: ["Arrêt maladie"]
-  },
-  {
-    id: "ANA-2023-179",
-    title: "Test COVID-19",
-    patient: "Camille Petit",
-    type: "Analyse",
-    date: "01/10/2023",
-    size: "320 Ko",
-    tags: ["PCR", "Urgent"]
-  },
-  {
-    id: "ORD-2023-002",
-    title: "Ordonnance cardiologie",
-    patient: "Émilie Robert",
-    type: "Ordonnance",
-    date: "28/09/2023",
-    size: "150 Ko",
-    tags: ["Cardiologie", "Traitement"]
-  },
-  {
-    id: "RAD-2023-046",
-    title: "IRM cervicale",
-    patient: "Antoine Richard",
-    type: "Radiologie",
-    date: "25/09/2023",
-    size: "12.4 Mo",
-    tags: ["Douleur", "Vertèbres"]
-  }
-];
+import { documents, Document, DocumentType } from "./fakedocuments";
 
 // Types de filtre
 type FilterType = DocumentType | "Tous";
@@ -228,324 +139,174 @@ export default function DocumentsPage() {
             
             <div className="flex flex-wrap gap-3">
               <button 
-                className={`px-4 py-2 rounded-lg transition-colors ${viewMode === "grid" ? "bg-teal-500 text-white" : "bg-gray-200 hover:bg-gray-300"}`}
+                className={`px-4 py-2 rounded-lg transition-colors ${filter === "Tous" ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-700"}`}
+                onClick={() => setFilter("Tous")}
+              >
+                Tous
+              </button>
+              {["Ordonnance", "Analyse", "Radiologie", "Compte Rendu", "Certificat"].map(type => (
+                <button
+                  key={type}
+                  className={`px-4 py-2 rounded-lg transition-colors ${filter === type ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-700"}`}
+                  onClick={() => setFilter(type as DocumentType)}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button
+                className={`p-2 rounded-lg ${viewMode === "grid" ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-700"}`}
                 onClick={() => setViewMode("grid")}
+                aria-label="Vue en grille"
               >
-                <HiViewGrid className="h-5 w-5" />
+                <HiViewGrid className="h-6 w-6" />
               </button>
-              
-              <button 
-                className={`px-4 py-2 rounded-lg transition-colors ${viewMode === "list" ? "bg-teal-500 text-white" : "bg-gray-200 hover:bg-gray-300"}`}
+              <button
+                className={`p-2 rounded-lg ${viewMode === "list" ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-700"}`}
                 onClick={() => setViewMode("list")}
+                aria-label="Vue en liste"
               >
-                <HiViewList className="h-5 w-5" />
+                <HiViewList className="h-6 w-6" />
               </button>
-              
-              <select 
-                value={filter}
-                onChange={(e) => setFilter(e.target.value as FilterType)}
-                className="px-4 py-2 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="Tous">Tous les types</option>
-                <option value="Ordonnance">Ordonnances</option>
-                <option value="Analyse">Analyses</option>
-                <option value="Radiologie">Radiologie</option>
-                <option value="Compte Rendu">Comptes rendus</option>
-                <option value="Certificat">Certificats</option>
-              </select>
             </div>
           </div>
         </div>
 
-        {/* Liste des documents - Mode Grille */}
-        {viewMode === "grid" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredDocuments.map(doc => (
-              <div 
-                key={doc.id} 
-                className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition-shadow cursor-pointer"
-                onClick={() => openDocument(doc)}
-              >
-                <div className={`p-4 ${getDocumentColor(doc.type)}`}>
-                  <div className="flex justify-between items-center">
-                    <div className="bg-white bg-opacity-20 p-2 rounded-lg">
-                      {getDocumentIcon(doc.type)}
-                    </div>
-                    <span className="text-xs font-semibold bg-black bg-opacity-20 px-2 py-1 rounded-full text-white">
-                      {doc.size}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white mt-4 truncate">{doc.title}</h3>
-                </div>
-                
-                <div className="p-4">
+        {/* Liste / grille des documents */}
+        <div>
+          {filteredDocuments.length === 0 ? (
+            <p className="text-center text-gray-500">Aucun document trouvé.</p>
+          ) : viewMode === "grid" ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {filteredDocuments.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="bg-white rounded-lg shadow-md p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => openDocument(doc)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === "Enter") openDocument(doc); }}
+                >
                   <div className="flex items-center mb-3">
-                    <HiUser className="h-5 w-5 text-gray-500 mr-2" />
-                    <span className="font-medium">{doc.patient}</span>
+                    <HiDocumentText className="text-teal-600 h-8 w-8 mr-3" />
+                    <h3 className="font-semibold text-lg truncate">{doc.title}</h3>
                   </div>
-                  
-                  <div className="flex items-center text-sm text-gray-500 mb-4">
-                    <HiCalendar className="h-4 w-4 mr-2" />
-                    {doc.date}
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-2">
-                    <span className="text-xs font-medium px-2 py-1 rounded-full bg-teal-100 text-teal-800">
-                      {doc.type}
-                    </span>
-                    {doc.tags.map((tag, idx) => (
-                      <span key={idx} className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-800">
+                  <p className="text-gray-600 text-sm">Patient : {doc.patient}</p>
+                  <p className="text-gray-600 text-sm">Type : {doc.type}</p>
+                  <p className="text-gray-600 text-sm">Date : {doc.date}</p>
+                  <p className="text-gray-600 text-sm">Taille : {doc.size}</p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {doc.tags.map(tag => (
+                      <span
+                        key={tag}
+                        className="bg-teal-100 text-teal-800 px-2 py-1 rounded-full text-xs font-medium"
+                      >
                         {tag}
                       </span>
                     ))}
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Liste des documents - Mode Liste */}
-        {viewMode === "list" && (
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
+              ))}
+            </div>
+          ) : (
+            // Vue en liste
+            <table className="w-full text-left table-auto border-collapse border border-gray-200 rounded-lg overflow-hidden">
               <thead className="bg-teal-600 text-white">
                 <tr>
-                  <th className="py-4 px-6 text-left text-sm font-medium">Document</th>
-                  <th className="py-4 px-6 text-left text-sm font-medium">Patient</th>
-                  <th className="py-4 px-6 text-left text-sm font-medium">Type</th>
-                  <th className="py-4 px-6 text-left text-sm font-medium">Date</th>
-                  <th className="py-4 px-6 text-left text-sm font-medium">Taille</th>
-                  <th className="py-4 px-6 text-sm font-medium">Actions</th>
+                  <th className="p-3">Titre</th>
+                  <th className="p-3">Patient</th>
+                  <th className="p-3">Type</th>
+                  <th className="p-3">Date</th>
+                  <th className="p-3">Taille</th>
+                  <th className="p-3">Tags</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {filteredDocuments.map(doc => (
-                  <tr 
+                  <tr
                     key={doc.id}
-                    className="hover:bg-teal-50 transition-colors cursor-pointer"
+                    className="border-b border-gray-200 cursor-pointer hover:bg-teal-50"
                     onClick={() => openDocument(doc)}
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === "Enter") openDocument(doc); }}
                   >
-                    <td className="py-4 px-6">
-                      <div className="flex items-center">
-                        <div className={`p-2 rounded-lg mr-4 ${getDocumentColor(doc.type)}`}>
-                          {getDocumentIcon(doc.type, "text-white")}
-                        </div>
-                        <div>
-                          <div className="font-medium">{doc.title}</div>
-                          <div className="text-sm text-gray-500">{doc.id}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6 font-medium">{doc.patient}</td>
-                    <td className="py-4 px-6">
-                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${getDocumentTagColor(doc.type)}`}>
-                        {doc.type}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6">{doc.date}</td>
-                    <td className="py-4 px-6">{doc.size}</td>
-                    <td className="py-4 px-6 text-center">
-                      <button 
-                        className="p-2 text-teal-600 hover:bg-teal-100 rounded-lg transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openDocument(doc);
-                        }}
-                      >
-                        <HiEye className="h-5 w-5" />
-                      </button>
+                    <td className="p-3 font-semibold">{doc.title}</td>
+                    <td className="p-3">{doc.patient}</td>
+                    <td className="p-3">{doc.type}</td>
+                    <td className="p-3">{doc.date}</td>
+                    <td className="p-3">{doc.size}</td>
+                    <td className="p-3">
+                      {doc.tags.map(tag => (
+                        <span
+                          key={tag}
+                          className="bg-teal-100 text-teal-800 px-2 py-1 rounded-full text-xs font-medium mr-1"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-
-        {/* Message si aucun document */}
-        {filteredDocuments.length === 0 && (
-          <div className="text-center py-12 bg-white rounded-xl shadow-lg">
-            <HiDocumentText className="h-16 w-16 mx-auto text-gray-400" />
-            <h3 className="text-xl font-medium text-gray-700 mt-4">Aucun document trouvé</h3>
-            <p className="text-gray-500 mt-2">Essayez de modifier vos filtres ou ajoutez un nouveau document</p>
-          </div>
-        )}
-
-        {/* Pagination */}
-        <div className="flex justify-between items-center mt-6">
-          <div className="text-gray-600">
-            Affichage de 1 à {Math.min(filteredDocuments.length, 8)} sur {filteredDocuments.length} documents
-          </div>
-          <div className="flex space-x-2">
-            <button className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors">
-              Précédent
-            </button>
-            <button className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors">
-              Suivant
-            </button>
-          </div>
+          )}
         </div>
-      </div>
 
-      {/* Modal de visualisation du document */}
-      {selectedDocument && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className={`p-6 ${getDocumentColor(selectedDocument.type)}`}>
-              <div className="flex justify-between items-center">
-                <div>
-                  <h2 className="text-2xl font-bold text-white">{selectedDocument.title}</h2>
-                  <p className="text-teal-100">{selectedDocument.id}</p>
-                </div>
-                <button 
-                  onClick={closeDocument}
-                  className="text-white hover:text-gray-200"
+        {/* Détail du document en modal */}
+        {selectedDocument && (
+          <div
+            className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center p-4 z-50"
+            onClick={closeDocument}
+          >
+            <div
+              className="bg-white rounded-lg max-w-lg w-full p-6 relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={closeDocument}
+                className="absolute top-4 right-4 text-gray-600 hover:text-gray-900"
+                aria-label="Fermer"
+              >
+                <HiX className="h-6 w-6" />
+              </button>
+              <h2 className="text-2xl font-bold mb-2">{selectedDocument.title}</h2>
+              <p className="mb-1"><strong>Patient :</strong> {selectedDocument.patient}</p>
+              <p className="mb-1"><strong>Type :</strong> {selectedDocument.type}</p>
+              <p className="mb-1"><strong>Date :</strong> {selectedDocument.date}</p>
+              <p className="mb-3"><strong>Taille :</strong> {selectedDocument.size}</p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {selectedDocument.tags.map(tag => (
+                  <span
+                    key={tag}
+                    className="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={downloadDocument}
+                  className="flex items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition"
                 >
-                  <HiX className="h-6 w-6" />
+                  <HiDownload className="h-5 w-5" />
+                  Télécharger
                 </button>
-              </div>
-            </div>
-            
-            <div className="p-6 flex-1 overflow-y-auto">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="bg-gray-50 p-4 rounded-xl">
-                  <h3 className="font-medium text-gray-700 mb-2">Informations</h3>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Patient:</span>
-                      <span className="font-medium">{selectedDocument.patient}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Type:</span>
-                      <span className={`font-medium ${getDocumentTextColor(selectedDocument.type)}`}>
-                        {selectedDocument.type}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Date:</span>
-                      <span>{selectedDocument.date}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500">Taille:</span>
-                      <span>{selectedDocument.size}</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="md:col-span-2 bg-gray-50 p-4 rounded-xl">
-                  <h3 className="font-medium text-gray-700 mb-2">Aperçu</h3>
-                  <div className="flex items-center justify-center h-64 bg-white border-2 border-dashed border-gray-300 rounded-lg">
-                    {selectedDocument.type === "Radiologie" ? (
-                      <div className="text-center">
-                        <Image 
-                          src="/xray-placeholder.jpg"
-                          alt="Aperçu radiologie"
-                          width={200}
-                          height={200}
-                          className="mx-auto"
-                        />
-                        <p className="mt-2 text-gray-500">Radiographie médicale</p>
-                      </div>
-                    ) : (
-                      <div className="text-center p-4">
-                        <HiDocumentText className="h-16 w-16 mx-auto text-gray-400" />
-                        <p className="mt-2 text-gray-500">Aperçu du document non disponible</p>
-                        <p className="text-sm text-gray-400">Téléchargez le document pour le consulter</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mb-6">
-                <h3 className="font-medium text-gray-700 mb-2">Tags</h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedDocument.tags.map((tag, idx) => (
-                    <span key={idx} className="text-xs font-medium px-3 py-1.5 rounded-full bg-gray-100 text-gray-800">
-                      {tag}
-                    </span>
-                  ))}
-                  <button className="text-xs font-medium px-3 py-1.5 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 flex items-center">
-                    <HiPlus className="h-4 w-4 mr-1" />
-                    Ajouter un tag
-                  </button>
-                </div>
-              </div>
-              
-              <div className="flex justify-end gap-3">
-                <button 
-                  className="px-5 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors flex items-center"
+                <button
                   onClick={closeDocument}
+                  className="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition"
                 >
                   Fermer
                 </button>
-                <button 
-                  className="px-5 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors flex items-center"
-                  onClick={downloadDocument}
-                >
-                  <HiDownload className="h-5 w-5 mr-2" />
-                  Télécharger
-                </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-// Fonction utilitaire pour obtenir l'icône d'un type de document
-function getDocumentIcon(type: DocumentType, colorClass: string = "text-teal-600") {
-  switch (type) {
-    case "Ordonnance":
-      return <HiDocumentText className={`h-6 w-6 ${colorClass}`} />;
-    case "Analyse":
-      return <HiBeaker className={`h-6 w-6 ${colorClass}`} />;
-    case "Radiologie":
-      return <HiGlobeAlt className={`h-6 w-6 ${colorClass}`} />;
-    case "Compte Rendu":
-      return <HiClipboardList className={`h-6 w-6 ${colorClass}`} />;
-    case "Certificat":
-      return <HiShieldCheck className={`h-6 w-6 ${colorClass}`} />;
-    default:
-      return <HiDocumentText className={`h-6 w-6 ${colorClass}`} />;
-  }
-}
-
-// Fonction utilitaire pour obtenir la couleur d'un type de document
-function getDocumentColor(type: DocumentType): string {
-  switch (type) {
-    case "Ordonnance": return "bg-blue-600";
-    case "Analyse": return "bg-purple-600";
-    case "Radiologie": return "bg-indigo-600";
-    case "Compte Rendu": return "bg-teal-600";
-    case "Certificat": return "bg-amber-600";
-    default: return "bg-gray-600";
-  }
-}
-
-// Fonction utilitaire pour obtenir la couleur du tag
-function getDocumentTagColor(type: DocumentType): string {
-  switch (type) {
-    case "Ordonnance": return "bg-blue-100 text-blue-800";
-    case "Analyse": return "bg-purple-100 text-purple-800";
-    case "Radiologie": return "bg-indigo-100 text-indigo-800";
-    case "Compte Rendu": return "bg-teal-100 text-teal-800";
-    case "Certificat": return "bg-amber-100 text-amber-800";
-    default: return "bg-gray-100 text-gray-800";
-  }
-}
-
-// Fonction utilitaire pour obtenir la couleur du texte
-function getDocumentTextColor(type: DocumentType): string {
-  switch (type) {
-    case "Ordonnance": return "text-blue-600";
-    case "Analyse": return "text-purple-600";
-    case "Radiologie": return "text-indigo-600";
-    case "Compte Rendu": return "text-teal-600";
-    case "Certificat": return "text-amber-600";
-    default: return "text-gray-600";
-  }
-}
