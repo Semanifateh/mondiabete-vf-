@@ -7,3 +7,9 @@ class User(SQLModel, table=True):
     name: str
     email: str
     password: str
+
+class UserCreate(SQLModel):
+    first_name: str
+    name: str
+    email: str
+    password: str
