@@ -1,3 +1,15 @@
+Pour le backend dev:
+
+python -m venv .venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+fastapi dev backend/app/main.py
+
+Serveur à : http://127.0.0.1:8000
+Docs à : http://127.0.0.1:8000/docs
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
