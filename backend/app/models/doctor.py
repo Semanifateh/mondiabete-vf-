@@ -12,7 +12,6 @@ class Doctor(SQLModel, table=True):
 class DoctorCreate(SQLModel):
     first_name: Optional[str] = None
     name: Optional[str] = None
-    doctor_code: Optional[str] = None
     email: Optional[str] = None
     password: Optional[str] = None
 
