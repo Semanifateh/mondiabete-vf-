@@ -1,5 +1,6 @@
 from app.database import SessionDep
 from app.models.doctor import Doctor, DoctorCreate, DoctorUpdate
+from app.models.user_doctor import UserDoctor
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 import random, string
@@ -60,3 +61,10 @@ def delete_doctor(doctor_id: int, session: SessionDep):
     session.delete(doctor)
     session.commit()
     return {"ok": True}
+
+@router.get("/{doctor_id}/users", response_model=list[int])
+def get_doctor_users(doctor_id: int, session: SessionDep):
+    doctor = session.get(Doctor, doctor_id)
+    if not doctor:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    return session.exec(select(UserDoctor.user_id).where(UserDoctor.doctor_id == doctor_id))

@@ -1,5 +1,9 @@
-from sqlmodel import SQLModel, Field
-from typing import Optional
+from sqlmodel import SQLModel, Field, Relationship
+from typing import Optional, TYPE_CHECKING
+from .user_doctor import UserDoctor
+
+if TYPE_CHECKING:
+    from .user import User
 
 class Doctor(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -8,6 +12,7 @@ class Doctor(SQLModel, table=True):
     doctor_code: str
     email: str
     password: str
+    users: list["User"] = Relationship(back_populates="doctors", link_model=UserDoctor)
 
 class DoctorCreate(SQLModel):
     first_name: Optional[str] = None
@@ -17,3 +22,5 @@ class DoctorCreate(SQLModel):
 
 class DoctorUpdate(DoctorCreate):
     pass
+
+Doctor.model_rebuild()

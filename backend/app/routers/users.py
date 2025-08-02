@@ -1,5 +1,7 @@
 from app.database import SessionDep
 from app.models.user import User, UserCreate, UserUpdate
+from app.models.doctor import Doctor
+from app.models.user_doctor import UserDoctor
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 
@@ -47,3 +49,35 @@ def delete_user(user_id: int, session: SessionDep):
     session.delete(user)
     session.commit()
     return {"ok": True}
+
+@router.post("/{user_id}/add-doctor/{doctor_code}")
+def add_user_to_doctor(
+    session: SessionDep,
+    user_id: int,
+    doctor_code: str,
+    user: User
+):
+    
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    doctor = session.exec(select(Doctor).where(Doctor.doctor_code == doctor_code)).first()
+    if not doctor:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+
+    if doctor in user.doctors:
+        raise HTTPException(status_code=400, detail="Doctor already added")
+
+    user.doctors.append(doctor)
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return {"message": "Doctor linked", "doctor_id": doctor.id}
+
+@router.get("/{user_id}/doctors", response_model=list[int])
+def get_user_doctors(user_id: int, session: SessionDep):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return session.exec(select(UserDoctor.doctor_id).where(UserDoctor.user_id == user_id))
