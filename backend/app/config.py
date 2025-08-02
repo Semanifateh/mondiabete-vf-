@@ -1,9 +1,8 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    database_url: str
+    model_config = SettingsConfigDict(env_file="backend/app/.env")
 
-    class Config:
-        env_file = ".env"
+    database_url: str
 
 settings = Settings()
