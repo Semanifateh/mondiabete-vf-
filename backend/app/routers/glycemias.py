@@ -22,6 +22,9 @@ def get_user_glycemia(user_id: int, session: SessionDep):
 @router.post("/", response_model=Glycemia)
 def create_glycemia(glycemia: GlycemiaCreate, session: SessionDep):
     new_glycemia = Glycemia(**glycemia.model_dump())
+
+    # A faire, ajouter user_id actuel
+
     session.add(new_glycemia)
     session.commit()
     session.refresh(new_glycemia)
@@ -36,9 +39,6 @@ def update_glycemia(glycemia_id: int, updated: GlycemiaUpdate, session: SessionD
     glycemia_data = updated.model_dump(exclude_unset=True)
     for k, v in glycemia_data.items():
         setattr(updated_glycemia, k, v)
-
-    # A faire, ajouter user_id actuel.
-
     session.add(updated_glycemia)
     session.commit()
     session.refresh(updated_glycemia)
