@@ -9,7 +9,10 @@ class User(SQLModel, table=True):
     password: str
 
 class UserCreate(SQLModel):
-    first_name: str
-    name: str
-    email: str
-    password: str
+    first_name: Optional[str] = None
+    name: Optional[str] = None
+    email: Optional[str] = None
+    password: Optional[str] = None
+
+class UserUpdate(UserCreate):
+    pass
