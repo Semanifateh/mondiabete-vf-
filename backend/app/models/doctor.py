@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel, Field, Relationship
-from typing import Optional, TYPE_CHECKING
+from typing import Optional, TYPE_CHECKING, List
 from .user_doctor import UserDoctor
 
 if TYPE_CHECKING:
@@ -12,7 +12,7 @@ class Doctor(SQLModel, table=True):
     doctor_code: str
     email: str
     password: str
-    users: list["User"] = Relationship(back_populates="doctors", link_model=UserDoctor)
+    users: List["User"] = Relationship(back_populates="doctors", link_model=UserDoctor)
 
 class DoctorCreate(SQLModel):
     first_name: Optional[str] = None

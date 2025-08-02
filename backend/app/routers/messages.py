@@ -3,6 +3,7 @@ from app.models.message import Message, MessageCreate, MessageUpdate
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from datetime import datetime, timezone
+from typing import List
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
 
@@ -13,7 +14,7 @@ def get_message(message_id: int, session: SessionDep):
         raise HTTPException(status_code=404, detail="Message not found")
     return message
 
-@router.get("/", response_model=list[Message])
+@router.get("/", response_model=List[Message])
 def get_messages(
     session: SessionDep,
     sender_id: int,

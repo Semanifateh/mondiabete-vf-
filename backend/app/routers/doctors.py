@@ -4,6 +4,7 @@ from app.models.user_doctor import UserDoctor
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 import random, string
+from typing import List
 
 router = APIRouter(prefix="/doctors", tags=["Doctors"])
 
@@ -62,7 +63,7 @@ def delete_doctor(doctor_id: int, session: SessionDep):
     session.commit()
     return {"ok": True}
 
-@router.get("/{doctor_id}/users", response_model=list[int])
+@router.get("/{doctor_id}/users", response_model=List[int])
 def get_doctor_users(doctor_id: int, session: SessionDep):
     doctor = session.get(Doctor, doctor_id)
     if not doctor:

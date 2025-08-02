@@ -4,6 +4,7 @@ from app.models.doctor import Doctor
 from app.models.user_doctor import UserDoctor
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
+from typing import List
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -75,7 +76,7 @@ def add_user_to_doctor(
     session.refresh(user)
     return {"message": "Doctor linked", "doctor_id": doctor.id}
 
-@router.get("/{user_id}/doctors", response_model=list[int])
+@router.get("/{user_id}/doctors", response_model=List[int])
 def get_user_doctors(user_id: int, session: SessionDep):
     user = session.get(User, user_id)
     if not user:

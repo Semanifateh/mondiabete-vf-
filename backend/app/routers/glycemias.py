@@ -2,6 +2,7 @@ from app.database import SessionDep
 from app.models.glycemia import Glycemia, GlycemiaUpdate, GlycemiaCreate
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
+from typing import List
 
 router = APIRouter(prefix="/glycemias", tags=["Glycemias"])
 
@@ -12,7 +13,7 @@ def get_glycemia(glycemia_id: int, session: SessionDep):
         raise HTTPException(status_code=404, detail="Glycemia record not found")
     return glycemia
 
-@router.get("/user/{user_id}", response_model=list[Glycemia])
+@router.get("/user/{user_id}", response_model=List[Glycemia])
 def get_user_glycemia(user_id: int, session: SessionDep):
     user = session.exec(select(Glycemia).where(Glycemia.user_id == user_id)).first()
     if not user:
