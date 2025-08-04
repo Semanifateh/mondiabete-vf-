@@ -1,3 +1,5 @@
-"fastapi[standard]"
+fastapi[standard]
 pydantic-settings
 sqlmodel
+pyjwt
+passlib[bcrypt]

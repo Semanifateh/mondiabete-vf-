@@ -1,25 +1,55 @@
 from sqlmodel import SQLModel, Field, Relationship
 from typing import Optional, TYPE_CHECKING, List
+from enum import Enum
 from .user_doctor import UserDoctor
 
 if TYPE_CHECKING:
-    from .doctor import Doctor
+    from .glycemia import Glycemia
+    from .message import Message
+
+class Role(str, Enum):
+    client = "client"
+    doctor = "doctor"
 
 class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     first_name: str
-    name: str
+    last_name: str
+    address: str
     email: str
     password: str
-    doctors: List["Doctor"] = Relationship(back_populates="users", link_model=UserDoctor)
+    role: Role
+    doctor_code: Optional[str] = None
 
-class UserCreate(SQLModel):
-    first_name: Optional[str] = None
-    name: Optional[str] = None
-    email: Optional[str] = None
-    password: Optional[str] = None
+    # Relationship
+    clients: List["User"] = Relationship(
+        back_populates="doctors",
+        link_model=UserDoctor,
+        sa_relationship_kwargs={
+            "primaryjoin": "User.id==UserDoctor.doctor_id",
+            "secondaryjoin": "User.id==UserDoctor.client_id"
+        }
+    )
 
-class UserUpdate(UserCreate):
-    pass
+    doctors: List["User"] = Relationship(
+        back_populates="clients",
+        link_model=UserDoctor,
+        sa_relationship_kwargs={
+            "primaryjoin": "User.id==UserDoctor.client_id",
+            "secondaryjoin": "User.id==UserDoctor.doctor_id"
+        }
+    )
+
+    glycemias: List["Glycemia"] = Relationship(back_populates="client")
+
+    sent_messages: List["Message"] = Relationship(
+        back_populates="sender", 
+        sa_relationship_kwargs={"foreign_keys": "[Message.sender_id]"}
+    )
+
+    received_messages: List["Message"] = Relationship(
+        back_populates="receiver", 
+        sa_relationship_kwargs={"foreign_keys": "[Message.receiver_id]"}
+    )
 
 User.model_rebuild()

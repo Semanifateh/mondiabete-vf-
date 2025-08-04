@@ -1,19 +1,27 @@
-from sqlmodel import SQLModel, Field
-from typing import Optional
+from sqlmodel import SQLModel, Field, Relationship
+from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
+
+if TYPE_CHECKING:
+    from .user import User
 
 class Message(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    sender_id: int
-    receiver_id: int
+    sender_id: int = Field(foreign_key="user.id")
+    receiver_id: int = Field(foreign_key="user.id")
     content: str
     edited: bool = Field(default=False)
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class MessageCreate(SQLModel):
-    sender_id: int
-    receiver_id: int
-    content: str
+    # Relationship
+    sender: "User" = Relationship(
+        back_populates="sent_messages", 
+        sa_relationship_kwargs={"foreign_keys": "[Message.sender_id]"}
+    )
 
-class MessageUpdate(SQLModel):
-    content: Optional[str] = ""
+    receiver: "User" = Relationship(
+        back_populates="received_messages", 
+        sa_relationship_kwargs={"foreign_keys": "[Message.receiver_id]"}
+    )
+
+Message.model_rebuild()

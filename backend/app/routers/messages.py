@@ -1,60 +1,71 @@
-from app.database import SessionDep
-from app.models.message import Message, MessageCreate, MessageUpdate
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from sqlmodel import select
 from datetime import datetime, timezone
 from typing import List
 
+from app.database import SessionDep
+from app.models import Message, User
+from app.schemas import MessageCreate, MessageUpdate, MessageRead
+from app.auth import AuthDep
+
 router = APIRouter(prefix="/messages", tags=["Messages"])
 
-@router.get("/{message_id}", response_model=Message)
-def get_message(message_id: int, session: SessionDep):
+@router.get("/", response_model=List[MessageRead])
+def get_messages(other_user_id: int, session: SessionDep, current_user: AuthDep):
+    messages = session.exec(
+        select(Message).where(
+            ((Message.sender_id == current_user.id) & (Message.receiver_id == other_user_id)) |
+            ((Message.sender_id == other_user_id) & (Message.receiver_id == current_user.id))
+        ).order_by(Message.timestamp)
+    ).all()
+    return messages
+
+@router.get("/{message_id}", response_model=MessageRead)
+def get_message(message_id: int, session: SessionDep, current_user: AuthDep):
     message = session.get(Message, message_id)
     if not message:
         raise HTTPException(status_code=404, detail="Message not found")
+    if current_user.id not in (message.sender_id, message.receiver_id):
+        raise HTTPException(status_code=403, detail="Forbidden")
     return message
 
-@router.get("/", response_model=List[Message])
-def get_messages(
-    session: SessionDep,
-    sender_id: int,
-    receiver_id: int,
-    ):
-
-    return session.exec(select(Message).where((Message.sender_id == sender_id) & (Message.receiver_id == receiver_id))).all()
-
-@router.post("/", response_model=Message)
-def create_message(message: MessageCreate, session: SessionDep):
-    new_message = Message(**message.model_dump())
+@router.post("/", response_model=MessageRead)
+def create_message(message: MessageCreate, session: SessionDep, current_user: AuthDep):
+    new_message = Message(**message.model_dump(), sender_id=current_user.id)
     session.add(new_message)
     session.commit()
     session.refresh(new_message)
     return new_message
 
-@router.put("/{message_id}", response_model=Message)
-def update_message(message_id: int, updated: MessageUpdate, session: SessionDep):
-    updated_message = session.get(Message, message_id)
-    if not updated_message:
-        raise HTTPException(status_code=404, detail="Message not found")
-    
-    message_data = updated.model_dump(exclude_unset=True)
-    for k, v in message_data.items():
-        setattr(updated_message, k, v)
-
-    updated_message.edited = True
-    updated_message.timestamp = datetime.now(timezone.utc)
-
-    session.add(updated_message)
-    session.commit()
-    session.refresh(updated_message)
-    return updated_message
-
-@router.delete("/{message_id}")
-def delete_message(message_id: int, session: SessionDep):
+@router.put("/{message_id}", response_model=MessageRead)
+def update_message(
+    message_id: int,
+    updated: MessageUpdate,
+    session: SessionDep,
+    current_user: AuthDep
+):
     message = session.get(Message, message_id)
     if not message:
         raise HTTPException(status_code=404, detail="Message not found")
-    
+    if message.sender_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    message_data = updated.model_dump(exclude_unset=True)
+    for k, v in message_data.items():
+        setattr(message, k, v)
+    message.edited = True
+    message.timestamp = datetime.now(timezone.utc)
+    session.add(message)
+    session.commit()
+    session.refresh(message)
+    return message
+
+@router.delete("/{message_id}")
+def delete_message(message_id: int, session: SessionDep, current_user: AuthDep):
+    message = session.get(Message, message_id)
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if message.sender_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden")
     session.delete(message)
     session.commit()
     return {"ok": True}

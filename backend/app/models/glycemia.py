@@ -1,18 +1,18 @@
-from sqlmodel import SQLModel, Field
-from typing import Optional
+from sqlmodel import SQLModel, Field, Relationship
+from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
+
+if TYPE_CHECKING:
+    from .user import User
 
 class Glycemia(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    user_id: int = Field(foreign_key="user.id")
+    client_id: int = Field(foreign_key="user.id")
     value: float
     remarks: Optional[str] = None
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class GlycemiaCreate(SQLModel):
-    user_id: int = Field(foreign_key="user.id")
-    value: float
-    remarks: Optional[str] = None
+    # Relationship
+    client: "User" = Relationship(back_populates="glycemias")
 
-class GlycemiaUpdate(GlycemiaCreate):
-    pass
+Glycemia.model_rebuild()

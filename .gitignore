@@ -44,4 +44,3 @@ next-env.d.ts
 .venv
 __pycache__
 testdb.db
-backend/.env
