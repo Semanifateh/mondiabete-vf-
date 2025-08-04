@@ -10,12 +10,26 @@ from app.auth import AuthDep
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
 
+
+
 @router.get("/", response_model=List[MessageRead])
-def get_messages(other_user_id: int, session: SessionDep, current_user: AuthDep):
+def get_messages(session: SessionDep, current_user: AuthDep):
+    messages = session.exec(
+        select(Message)
+        .where(
+            (Message.sender_id == current_user.id) |
+            (Message.receiver_id == current_user.id)
+        )
+        .order_by(Message.timestamp.desc())
+    ).all()
+    return messages
+
+@router.get("/{user_id}", response_model=List[MessageRead])
+def get_messages(user_id: int, session: SessionDep, current_user: AuthDep):
     messages = session.exec(
         select(Message).where(
-            ((Message.sender_id == current_user.id) & (Message.receiver_id == other_user_id)) |
-            ((Message.sender_id == other_user_id) & (Message.receiver_id == current_user.id))
+            ((Message.sender_id == current_user.id) & (Message.receiver_id == user_id)) |
+            ((Message.sender_id == user_id) & (Message.receiver_id == current_user.id))
         ).order_by(Message.timestamp)
     ).all()
     return messages
@@ -28,6 +42,18 @@ def get_message(message_id: int, session: SessionDep, current_user: AuthDep):
     if current_user.id not in (message.sender_id, message.receiver_id):
         raise HTTPException(status_code=403, detail="Forbidden")
     return message
+
+@router.get("/unread", response_model=List[MessageRead])
+def get_unread_messages(session: SessionDep, current_user: AuthDep):
+    messages = session.exec(
+        select(Message)
+        .where(
+            (Message.receiver_id == current_user.id) &
+            (Message.read == False)
+        )
+        .order_by(Message.timestamp.desc())
+    ).all()
+    return messages
 
 @router.post("/", response_model=MessageRead)
 def create_message(message: MessageCreate, session: SessionDep, current_user: AuthDep):
@@ -57,6 +83,25 @@ def update_message(
     session.add(message)
     session.commit()
     session.refresh(message)
+    return message
+
+@router.put("/{message_id}/read", response_model=MessageRead)
+def mark_message_as_read(
+    message_id: int, 
+    session: SessionDep, 
+    updated: MessageUpdate,
+    current_user: AuthDep
+):
+    message = session.get(Message, message_id)
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if message.receiver_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if not message.read:
+        message.read = True
+        session.add(message)
+        session.commit()
+        session.refresh(message)
     return message
 
 @router.delete("/{message_id}")

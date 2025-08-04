@@ -10,6 +10,7 @@ class MessageRead(BaseModel):
     receiver: UserRead
     content: str
     edited: bool
+    read: bool
     timestamp: datetime
 
     class Config:
@@ -21,3 +22,4 @@ class MessageCreate(BaseModel):
 
 class MessageUpdate(BaseModel):
     content: Optional[str] = None
+    read: Optional[bool] = None
