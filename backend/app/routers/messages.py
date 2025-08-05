@@ -1,16 +1,14 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from datetime import datetime, timezone
 from typing import List
 
 from app.database import SessionDep
-from app.models import Message, User
+from app.models import Message
 from app.schemas import MessageCreate, MessageUpdate, MessageRead
 from app.auth import AuthDep
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
-
-
 
 @router.get("/", response_model=List[MessageRead])
 def get_messages(session: SessionDep, current_user: AuthDep):
