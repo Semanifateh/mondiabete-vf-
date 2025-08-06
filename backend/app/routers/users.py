@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from typing import List
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.post("/", response_model=UserRead)
 def create_user(user: UserCreate, session: SessionDep):
     if session.exec(select(User).where(User.email == user.email)).first():
-        raise HTTPException(status_code=400, detail="Email already exists")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already exists")
     
     code = None
     if user.role == Role.doctor:
@@ -41,7 +41,7 @@ def get_me(current_user: AuthDep):
 def update_user(updated: UserUpdate, session: SessionDep, current_user: AuthDep):
     user = session.get(User, current_user.id)
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     
     user_data = updated.model_dump(exclude_unset=True)
     for k, v in user_data.items():
@@ -56,7 +56,7 @@ def update_user(updated: UserUpdate, session: SessionDep, current_user: AuthDep)
 def delete_user(session: SessionDep, current_user: AuthDep):
     user = session.get(User, current_user.id)
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     
     session.delete(user)
     session.commit()
@@ -65,14 +65,14 @@ def delete_user(session: SessionDep, current_user: AuthDep):
 @router.post("/add-doctor/{doctor_code}")
 def add_doctor(doctor_code: str, session: SessionDep, current_user: AuthDep):
     if current_user.role != Role.client:
-        raise HTTPException(status_code=403, detail="Only clients can add doctors")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Only clients can add doctors")
     
     doctor = session.exec(select(User).where(User.doctor_code == doctor_code)).first()
     if not doctor:
-        raise HTTPException(status_code=404, detail="Doctor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor not found")
     
     if doctor in current_user.doctors:
-        raise HTTPException(status_code=400, detail="Doctor already added")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Doctor already added")
 
     link = UserDoctor(client_id=current_user.id, doctor_id=doctor.id)
     session.add(link)
@@ -82,13 +82,13 @@ def add_doctor(doctor_code: str, session: SessionDep, current_user: AuthDep):
 @router.get("/me/doctors", response_model=List[UserRead])
 def get_me_doctors(session: SessionDep, current_user: AuthDep):
     if current_user.role != Role.client:
-        raise HTTPException(status_code=400, detail="User is not a client")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is not a client")
     client = session.get(User, current_user.id)
     return client.doctors
 
 @router.get("/me/clients", response_model=List[UserRead])
 def get_my_clients(session: SessionDep, current_user: AuthDep):
     if current_user.role != Role.doctor:
-        raise HTTPException(status_code=403, detail="Only doctors have clients")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Only doctors have clients")
     doctor = session.get(User, current_user.id)
     return doctor.clients

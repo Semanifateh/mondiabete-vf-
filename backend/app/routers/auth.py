@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlmodel import select, Session
+from sqlmodel import select
 
 from app.database import SessionDep
 from app.schemas import TokenResponse, RefreshRequest, UserRead
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 def login(session: SessionDep, form_data: OAuth2PasswordRequestForm = Depends()):
     user = authenticate_user(session, form_data.username, form_data.password)
     if not user:
-        raise HTTPException(status_code=401, detail="Incorrect email or password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
     access_token = create_access_token(data={"sub": str(user.id)})
     refresh_token = create_refresh_token(data={"sub": str(user.id)})
     return TokenResponse(

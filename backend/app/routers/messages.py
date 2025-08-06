@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from datetime import datetime, timezone
 from typing import List
@@ -36,9 +36,9 @@ def get_messages(user_id: int, session: SessionDep, current_user: AuthDep):
 def get_message(message_id: int, session: SessionDep, current_user: AuthDep):
     message = session.get(Message, message_id)
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
     if current_user.id not in (message.sender_id, message.receiver_id):
-        raise HTTPException(status_code=403, detail="Forbidden")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     return message
 
 @router.get("/unread", response_model=List[MessageRead])
@@ -70,9 +70,9 @@ def update_message(
 ):
     message = session.get(Message, message_id)
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
     if message.sender_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Forbidden")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     message_data = updated.model_dump(exclude_unset=True)
     for k, v in message_data.items():
         setattr(message, k, v)
@@ -92,9 +92,9 @@ def mark_message_as_read(
 ):
     message = session.get(Message, message_id)
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
     if message.receiver_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Forbidden")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     if not message.read:
         message.read = True
         session.add(message)
@@ -106,9 +106,9 @@ def mark_message_as_read(
 def delete_message(message_id: int, session: SessionDep, current_user: AuthDep):
     message = session.get(Message, message_id)
     if not message:
-        raise HTTPException(status_code=404, detail="Message not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
     if message.sender_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Forbidden")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
     session.delete(message)
     session.commit()
     return {"ok": True}
