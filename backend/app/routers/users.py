@@ -6,8 +6,8 @@ from app.auth import AuthDep
 from app.database import SessionDep
 from app.models import User, UserDoctor, Role
 from app.utils import generate_doctor_code
-from app.schemas import UserUpdate, UserCreate, UserRead
-from app.auth import get_password_hash
+from app.schemas import UserUpdate, UserCreate, UserRead, PasswordChange
+from app.auth import get_password_hash, verify_password
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -92,3 +92,42 @@ def get_my_clients(session: SessionDep, current_user: AuthDep):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Only doctors have clients")
     doctor = session.get(User, current_user.id)
     return doctor.clients
+
+@router.post("/me/password")
+def change_my_password(body: PasswordChange, session: SessionDep, current_user: AuthDep):
+    if not verify_password(body.current_password, current_user.password):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+    if verify_password(body.new_password, current_user.password):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New password must be different")
+    current_user.password = get_password_hash(body.new_password)
+    session.add(current_user)
+    session.commit()
+    return {"ok": True}
+
+@router.delete("/me/doctors/{doctor_id}")
+def remove_doctor(doctor_id: int, session: SessionDep, current_user: AuthDep):
+    if current_user.role != Role.client:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only clients can remove doctors")
+    doctor = session.get(User, doctor_id)
+    if not doctor or doctor.role != Role.doctor:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Doctor not found")
+    link = session.get(UserDoctor, (current_user.id, doctor_id))
+    if not link:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Link not found")
+    session.delete(link)
+    session.commit()
+    return {"ok": True}
+
+@router.delete("/me/clients/{client_id}")
+def remove_client(client_id: int, session: SessionDep, current_user: AuthDep):
+    if current_user.role != Role.doctor:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only doctors can remove clients")
+    client = session.get(User, client_id)
+    if not client or client.role != Role.client:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    link = session.get(UserDoctor, (client_id, current_user.id))
+    if not link:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Link not found")
+    session.delete(link)
+    session.commit()
+    return {"ok": True}

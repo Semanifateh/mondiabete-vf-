@@ -16,10 +16,10 @@ class User(SQLModel, table=True):
     first_name: str
     last_name: str
     address: str
-    email: str
+    email: str = Field(index=True, unique=True)
     password: str
     role: Role
-    doctor_code: Optional[str] = None
+    doctor_code: Optional[str] = Field(default=None, index=True, unique=True)
 
     # Relationship
     clients: List["User"] = Relationship(

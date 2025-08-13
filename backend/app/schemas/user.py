@@ -29,3 +29,7 @@ class UserUpdate(BaseModel):
     address: Optional[str] = None
     email: Optional[str] = None
     password: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
