@@ -1,14 +1,96 @@
-Pour le backend dev:
+# Présentation MonDiabete
 
+Ajouter une description
+
+## Backend - FastAPI
+
+Backend FastAPI pour la gestion de données de donnée sécurisé entre patients et docteurs :
+Inscription, authentification avec Bcrypt et JWT, CORS.
+Enregistrement des relevés, Messagerie, Documents médicaux (radiographies, ordonnances, analyses, ...)
+
+### Arborescence du backend
+
+```
+.
+├── app
+│   ├── auth.py
+│   ├── config.py
+│   ├── database.py
+│   ├── main.py
+│   ├── models
+│   │   ├── document.py
+│   │   ├── glycemia.py
+│   │   ├── message.py
+│   │   ├── user_doctor.py
+│   │   └── user.py
+│   ├── routers
+│   │   ├── auth.py
+│   │   ├── documents.py
+│   │   ├── glycemias.py
+│   │   ├── messages.py
+│   │   └── users.py
+│   ├── schemas
+│   │   ├── document.py
+│   │   ├── glycemia.py
+│   │   ├── message.py
+│   │   ├── token.py
+│   │   └── user.py
+│   └── utils
+│       └── utils.py
+├── documents
+└── requirements.txt
+```
+
+### Prérequis
+
+Python 3.11+ (recommandé)
+
+### Création d'un environnement virtuel
+
+```
 python -m venv .venv
-source venv/bin/activate
+source .venv/bin/activate
+```
+
+### Installer les dépendances
+
+```
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
+```
 
-fastapi dev backend/app/main.py
+### Générer un SECRET_KEY
 
-Serveur à : http://127.0.0.1:8000
-Docs à : http://127.0.0.1:8000/docs
+`openssl rand -base64 32`
+
+### Configurer le fichier .env
+
+```
+DATABASE_URL=sqlite:///database.db (nom de la base de donnée SQlite)
+SECRET_KEY= (Coller la clé ici)
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30 (Temps d'expiration des access token)
+REFRESH_TOKEN_EXPIRE_MINUTES=336 (Temps d'expiration des refresh token)
+CORS_ORIGINS=["http://localhost:3000","http://localhost:8000"] (Example de CORS pendant le développement)
+DOCUMENTS_DIR=documents (Chemin absolu ou relatif du fichier documents par défault dans backend/)
+```
+
+### Lancement du serveur développement
+
+`uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --app-dir backend`
+
+Swagger UI: http://127.0.0.1:8000/docs
+ReDoc: http://127.0.0.1:8000/redoc
+
+Pour développement rapide sans CORS :
+
+Dans main.py modifier : `allow_origins=["*"]` et `allow_credentials=False`
+
+### Lancement du serveur production
+
+`uvicorn main:app --host 0.0.0.0 --port 80 --app-dir backend`
+
+## Frontend
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
