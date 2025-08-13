@@ -22,8 +22,6 @@ class Document(SQLModel, table=True):
     original_filename: str
     stored_filename: str
     content_type: str
-    size_bytes: int
-    sha256: Optional[str] = None
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_deleted: bool = Field(default=False, index=True)

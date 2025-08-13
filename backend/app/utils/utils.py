@@ -1,4 +1,5 @@
 import random, string
+from pathlib import Path
 
 from app.database import SessionDep
 from app.models import User, Role, UserDoctor
@@ -18,3 +19,6 @@ def is_linked(session: SessionDep, a: User, b: User) -> bool:
     client_id = a.id if a.role == Role.client else b.id
     # Retourne vrai si les deux utilisateurs sont liés
     return session.get(UserDoctor, (client_id, doctor_id)) is not None
+
+def make_dir(path: Path) -> None:
+    path.mkdir(parents=True, exist_ok=True)
