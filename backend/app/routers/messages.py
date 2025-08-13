@@ -7,6 +7,7 @@ from app.database import SessionDep
 from app.models import Message, User, UserDoctor, Role
 from app.schemas import MessageCreate, MessageUpdate, MessageRead
 from app.auth import AuthDep
+from app.utils.utils import is_linked
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
 
@@ -116,16 +117,3 @@ def delete_message(message_id: int, session: SessionDep, current_user: AuthDep):
     session.delete(message)
     session.commit()
     return {"ok": True}
-
-##############################################
-
-# Fonction utilitaire pour vérifier que les utilisateurs peuvent communiquer
-def is_linked(session: SessionDep, a: User, b: User) -> bool:
-    # Ils ne peuvent pas communiquer si ils ont le même rôle
-    if a.role == b.role:
-        return False
-    # Selection des ids
-    doctor_id = a.id if a.role == Role.doctor else b.id
-    client_id = a.id if a.role == Role.client else b.id
-    # Retourne vrai si les deux utilisateurs sont liés
-    return session.get(UserDoctor, (client_id, doctor_id)) is not None
