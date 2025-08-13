@@ -13,8 +13,12 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.post("/", response_model=UserRead)
 def create_user(user: UserCreate, session: SessionDep):
+
     if session.exec(select(User).where(User.email == user.email)).first():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already exists")
+    
+    if user.ssn and session.exec(select(User).where(User.ssn == user.ssn)).first():
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="SSN already exists")
     
     code = None
     if user.role == Role.doctor:
@@ -46,6 +50,10 @@ def update_user(updated: UserUpdate, session: SessionDep, current_user: AuthDep)
     user_data = updated.model_dump(exclude_unset=True)
     for k, v in user_data.items():
         setattr(user, k, v)
+
+    if user.ssn:
+        if session.exec(select(User).where((User.ssn == user.ssn) & (User.id != user.id))).first():
+            raise HTTPException(status_code=400, detail="SSN already exists")
 
     session.add(user)
     session.commit()
@@ -92,6 +100,27 @@ def get_my_clients(session: SessionDep, current_user: AuthDep):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Only doctors have clients")
     doctor = session.get(User, current_user.id)
     return doctor.clients
+
+@router.get("/{user_id}", response_model=UserRead)
+def get_linked_user(user_id: int, session: SessionDep, current_user: AuthDep):
+
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    
+    if current_user.role == Role.doctor and user.role == Role.client:
+        link = session.get(UserDoctor, (user.id, current_user.id))
+        if not link:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+        return user
+
+    if current_user.role == Role.client and user.role == Role.doctor:
+        link = session.get(UserDoctor, (current_user.id, user.id))
+        if not link:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+        return user
+
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
 
 @router.post("/me/password")
 def change_my_password(body: PasswordChange, session: SessionDep, current_user: AuthDep):

@@ -70,7 +70,7 @@ def create_message(message: MessageCreate, session: SessionDep, current_user: Au
     session.refresh(new_message)
     return new_message
 
-@router.pat("/{message_id}", response_model=MessageRead)
+@router.patch("/{message_id}", response_model=MessageRead)
 def update_message(
     message_id: int,
     updated: MessageUpdate,

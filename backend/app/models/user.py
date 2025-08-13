@@ -2,6 +2,7 @@ from sqlmodel import SQLModel, Field, Relationship
 from typing import Optional, TYPE_CHECKING, List
 from enum import Enum
 from .user_doctor import UserDoctor
+from datetime import date
 
 if TYPE_CHECKING:
     from .glycemia import Glycemia
@@ -16,6 +17,8 @@ class User(SQLModel, table=True):
     first_name: str
     last_name: str
     address: str
+    date_of_birth: date
+    nss: Optional[str] = Field(default=None, index=True, unique=True)
     email: str = Field(index=True, unique=True)
     password: str
     role: Role
