@@ -35,4 +35,4 @@ class Document(SQLModel, table=True):
         sa_relationship_kwargs={"foreign_keys": "[Document.uploader_id]"}
     )
 
-Document.model_rebuild
+Document.model_rebuild()
