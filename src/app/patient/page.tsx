@@ -1,18 +1,23 @@
 'use client';
 import { useState } from 'react';
 import Sidebar from './Sidebar';
+import Accueil from './sections/Accueil';
 import Profil from './sections/Profil';
 import Carnet from './sections/Carnet';
 import Historique from './sections/Historique';
 import Statistiques from './sections/Statistiques';
 import Documents from './sections/Documents';
+import Chat from './sections/Chat';
+import Medecins from './sections/Medecins';
 import Aide from './sections/Aide';
 
 export default function PatientPage() {
-  const [section, setSection] = useState('profil');
+  const [section, setSection] = useState('accueil'); 
 
   const renderSection = () => {
     switch (section) {
+      case 'accueil':
+        return <Accueil />;
       case 'profil':
         return <Profil />;
       case 'carnet':
@@ -23,10 +28,14 @@ export default function PatientPage() {
         return <Statistiques />;
       case 'documents':
         return <Documents />;
+      case 'chat':
+        return <Chat />;
+      case 'medecins':
+        return <Medecins />;
       case 'aide':
         return <Aide />;
       default:
-        return <Profil />;
+        return <Accueil />;
     }
   };
 

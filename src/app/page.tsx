@@ -1,3 +1,18 @@
+/* ***********************************************************
+# Nom ........ : page.tsx
+# Description : Page principale d’authentification du frontend
+#               avec gestion de l'affichage du login, aide,
+#               et redirection vers l'inscription. Intègre
+#               également la mise en page d'accueil.
+# Auteur ..... : Semani Fateh
+# Version .... : V0.1 du 15/08/2025
+# Licence .... : Réalisé dans le cadre du cours
+#                Réalisation de programme
+# Langage .... : TypeScript / Next.js (Frontend)
+*********************************************************** */
+
+
+
 "use client";
 
 import { useState } from "react";
@@ -5,10 +20,13 @@ import LoginForm from "./LoginForm";
 import Link from "next/link";
 
 export default function AuthPage() {
+// État pour gérer l'ouverture/fermeture du menu Aide
   const [aideOuvert, setAideOuvert] = useState(false);
+// État pour gérer l'affichage du formulaire de login
   const [loginVisible, setLoginVisible] = useState(false);
-
+// Fonction pour basculer l'affichage du menu Aide
   const toggleAide = () => setAideOuvert(!aideOuvert);
+// Fonction pour basculer l'affichage du formulaire de login
   const toggleLogin = () => setLoginVisible(!loginVisible);
 
   return (

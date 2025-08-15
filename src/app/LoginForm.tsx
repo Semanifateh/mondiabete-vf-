@@ -1,45 +1,76 @@
+/* ***********************************************************
+# Nom ........ : LoginForm.tsx
+# Description : Composant de formulaire de connexion pour l'application MonDiabète
+#               Gère le login côté frontend, la sauvegarde des tokens JWT
+#               et la redirection selon le rôle de l'utilisateur (client/doctor)
+# Auteur ..... : Semani Fateh
+# Version .... : V0.1 du 15/08/2025
+# Licence .... : Réalisé dans le cadre du cours
+#                Réalisation de programme
+# Langage .... : TypeScript (Next.js / Frontend)
+*********************************************************** */
+
+
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-// Fonction simulée pour créer un token
-import { fakeLogin } from './fakeAuth';
-
-
+import { login } from '../lib/auth';  // Fonction utilitaire pour appeler l'API login
 
 export default function LoginForm() {
+// États locaux pour le formulaire
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'patient' | 'medecin' | ''>('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const router = useRouter();
-
+// Fonction appelée lors de la soumission du formulaire
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!role) {
-      alert('Veuillez choisir un profil.');
-      return;
-    }
-
+    setError('');
     setLoading(true);
 
     try {
-      const { token } = await fakeLogin(email, password, role);
-
-      localStorage.setItem('token', token);
-      localStorage.setItem('role', role);
-
-      // Redirection vers la bonne interface
-      if (role === 'patient') {
-        router.push('/patient');
-      } else if (role === 'medecin') {
-        router.push('/medecin');
+      // Appel à l'API de login
+      const authResponse = await login(email, password);
+      
+      // Vérification de la structure de la réponse
+      if (!authResponse?.token || !authResponse?.user) {
+        throw new Error('Réponse du serveur invalide');
       }
-    } catch (err) {
-      alert('Erreur de connexion simulée.');
+
+      // Extraction des tokens
+      const { access_token, refresh_token } = authResponse.token;
+      
+      if (!access_token || !refresh_token) {
+        throw new Error('Tokens manquants dans la réponse');
+      }
+
+      // Sauvegarde des tokens
+      localStorage.setItem('access_token', access_token);
+      localStorage.setItem('refresh_token', refresh_token);
+      
+      // Sauvegarde des informations utilisateur
+      localStorage.setItem('user', JSON.stringify(authResponse.user));
+      localStorage.setItem('role', authResponse.user.role);
+
+      // Redirection selon le rôle
+      if (authResponse.user.role === 'client') {
+        router.push('/patient');
+      } else if (authResponse.user.role === 'doctor') {
+        router.push('/medecin');
+      } else {
+        router.push('/');
+      }
+
+    } catch (err: any) {
+      // Gestion des erreurs spécifiques
+      if (err.message.includes('401')) {
+        setError('Email ou mot de passe incorrect');
+      } else {
+        setError(err.message || 'Une erreur est survenue lors de la connexion');
+      }
     } finally {
       setLoading(false);
     }
@@ -47,43 +78,61 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
-      <select
-        className="border border-gray-300 rounded-lg px-4 py-4 focus:outline-none focus:ring-2 focus:ring-blue-400 text-2xl"
-        value={role}
-        onChange={(e) => setRole(e.target.value as 'patient' | 'medecin')}
-        required
-      >
-        <option value="">-- Choisir un profil --</option>
-        <option value="patient">Patient</option>
-        <option value="medecin">Médecin</option>
-      </select>
+      <div>
+        <label className="block text-gray-700 text-lg mb-2">
+          Adresse email *
+        </label>
+        <input
+          type="email"
+          placeholder="votre@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="border-2 border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-400 text-xl"
+          required
+        />
+      </div>
 
-      <input
-        type="email"
-        placeholder="Adresse email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="border border-gray-300 rounded-lg px-4 py-4 focus:outline-none focus:ring-2 focus:ring-blue-400 text-2xl"
-        required
-      />
+      <div>
+        <label className="block text-gray-700 text-lg mb-2">
+          Mot de passe *
+        </label>
+        <input
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="border-2 border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-400 text-xl"
+          required
+        />
+      </div>
 
-      <input
-        type="password"
-        placeholder="Mot de passe"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="border border-gray-300 rounded-lg px-4 py-4 focus:outline-none focus:ring-2 focus:ring-blue-400 text-2xl"
-        required
-      />
+      {error && (
+        <div className="text-red-600 text-lg p-3 bg-red-100 rounded-lg">
+          {error}
+        </div>
+      )}
 
       <button
         type="submit"
         disabled={loading}
-        className="bg-[#0d6b88] text-white font-bold py-4 rounded-lg hover:bg-[#65a2b4] transition text-2xl"
+        className={`bg-[#0d6b88] text-white font-bold py-3 rounded-lg hover:bg-[#65a2b4] transition text-xl ${
+          loading ? 'opacity-70 cursor-not-allowed' : ''
+        }`}
       >
-        {loading ? 'Connexion...' : 'Se connecter'}
+        {loading ? 'Connexion en cours...' : 'Se connecter'}
       </button>
+
+      <div className="text-center mt-4">
+        <p className="text-gray-600">
+          Pas encore de compte?{' '}
+          <a 
+            href="/register" 
+            className="text-[#0d6b88] hover:underline font-medium"
+          >
+            Créer un compte
+          </a>
+        </p>
+      </div>
     </form>
   );
 }
-

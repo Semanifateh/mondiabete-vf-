@@ -1,14 +1,25 @@
+/* ***********************************************************
+# Nom ........ : Page.tsx
+# Description : Page de gestion des paramètres utilisateur
+# Auteur ..... : Semani Fateh
+# Version .... : V0.1 du 15/08/2025
+# Licence .... : Réalisé dans le cadre du cours
+#                Réalisation de programme
+# Langage .... : TypeScript / React (Next.js)
+*********************************************************** */
+
+
 'use client';
 import React, { useState } from 'react';
 import { User, Settings, Languages, Lock } from 'lucide-react';
-
+// Composant principal de la page
 const SettingsPage = () => {
   // États pour les paramètres
-  const [darkMode, setDarkMode] = useState(true);
-  const [notifications, setNotifications] = useState(true);
-  const [language, setLanguage] = useState('fr');
-  const [email, setEmail] = useState('utilisateur@example.com');
-  const [autoSave, setAutoSave] = useState(false);
+  const [darkMode, setDarkMode] = useState(true); // Thème sombre activé/désactivé
+  const [notifications, setNotifications] = useState(true); // Notifications activées/désactivées
+  const [language, setLanguage] = useState('fr'); // Langue choisie
+  const [email, setEmail] = useState('utilisateur@example.com');// Email utilisateur
+  const [autoSave, setAutoSave] = useState(false);// Sauvegarde automatique activée/désactivée
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'} transition-colors duration-300`}>
@@ -156,5 +167,5 @@ const SettingsPage = () => {
     </div>
   );
 };
-
+// Export du composant pour l'utiliser ailleurs dans l'application
 export default SettingsPage;

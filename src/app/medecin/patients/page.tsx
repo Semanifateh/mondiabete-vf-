@@ -1,65 +1,85 @@
-"use client";
+/* ***********************************************************
+# Nom ........ : page.tsx
+# Description : Page React affichant et filtrant la liste 
+#               des patients d'un médecin, avec recherche,
+#               statistiques et navigation vers la fiche patient.
+# Auteur ..... : Semani Fateh
+# Version .... : V0.1 du 15/08/2025
+# Licence .... : Réalisé dans le cadre du projet "MonDiabète"
+#                (cours Réalisation de programme)
+# Langage .... : TypeScript (React / Next.js)
+*********************************************************** */
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import {
-  Users,
-  Search,
-  Frown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { fetchPatients, Patient } from "./fakePatients";
+'use client';
 
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Users, Search, Frown } from 'lucide-react';
+import { fetchMyPatients, Patient } from '../../../lib/api';
+
+
+// composant principal
 export default function ListePatients() {
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortConfig, setSortConfig] = useState<{ key: keyof Patient; direction: "asc" | "desc" }>({
-    key: "code",
-    direction: "asc",
-  });
+  const [patients, setPatients] = useState<Patient[]>([]);  // état contenant tous les patients
+  const [searchTerm, setSearchTerm] = useState('');   // état pour le terme de recherch
+  const [loading, setLoading] = useState(true);    // état de chargement
+  const [error, setError] = useState<string | null>(null);  // état pour les erreurs éventuelles
 
+// useEffect : se déclenche au montage du composant
   useEffect(() => {
-    fetchPatients().then(setPatients);
+    const loadPatients = async () => {
+      try {
+        console.debug('Fetching patients...');
+        const data = await fetchMyPatients(); // récupération des patients via l'API
+        console.debug('Patients received:', data);
+        setPatients(data);
+        setError(null);
+      } catch (err: any) {
+        console.error('Erreur chargement patients:', err);
+        setError(err?.message ?? 'Erreur de chargement des patients');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPatients();
   }, []);
 
-  // Filtrer et trier les patients
-  const filteredPatients = patients
-    .filter(
-      (patient) =>
-        patient.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.NSS.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => {
-      const key = sortConfig.key;
-      if (a[key] < b[key]) {
-        return sortConfig.direction === "asc" ? -1 : 1;
-      }
-      if (a[key] > b[key]) {
-        return sortConfig.direction === "asc" ? 1 : -1;
-      }
-      return 0;
-    });
-
-  const requestSort = (key: keyof Patient) => {
-    let direction: "asc" | "desc" = "asc";
-    if (sortConfig.key === key && sortConfig.direction === "asc") {
-      direction = "desc";
+  // Filtrer les patients
+  const filteredPatients = patients.filter((patient) => {
+    const searchLower = searchTerm.toLowerCase().trim();
+    if (!searchLower) return true;   // si champ vide → on garde tout
+    return (
+      (patient.last_name?.toLowerCase().includes(searchLower) ?? false) ||
+      (patient.first_name?.toLowerCase().includes(searchLower) ?? false) ||
+      (patient.id?.toString().includes(searchLower) ?? false) ||
+      (patient.nss?.toLowerCase().includes(searchLower) ?? false)
+    );
+  });
+ 
+ // fonction utilitaire pour formater une date au format français
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return 'N/A';
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'N/A';
+      return date.toLocaleDateString('fr-FR');
+    } catch {
+      return 'N/A';
     }
-    setSortConfig({ key, direction });
   };
-
-  const getSortIndicator = (key: keyof Patient) => {
-    if (sortConfig.key !== key) return null;
-    return sortConfig.direction === "asc" ? "↑" : "↓";
-  };
+// affichage d'un écran de chargement
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-teal-50">
+        <p className="text-xl text-teal-700 animate-pulse">Chargement des patients...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header avec titre et barre de recherche */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
           <div className="flex items-center">
             <div className="bg-teal-600 p-3 rounded-lg mr-4">
@@ -80,8 +100,14 @@ export default function ListePatients() {
           </div>
         </div>
 
-        {/* Statistiques rapides */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-center">
+            <Frown className="h-5 w-5 mr-2" />
+            {error}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-4 mb-8">
           <div className="bg-white p-4 rounded-xl shadow-md border border-teal-100">
             <div className="text-sm text-gray-500">Total Patients</div>
             <div className="text-2xl font-bold text-teal-700">{patients.length}</div>
@@ -90,56 +116,38 @@ export default function ListePatients() {
             <div className="text-sm text-gray-500">Patients filtrés</div>
             <div className="text-2xl font-bold text-teal-700">{filteredPatients.length}</div>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-md border border-teal-100">
-            <div className="text-sm text-gray-500">Nouveaux (mois)</div>
-            <div className="text-2xl font-bold text-teal-700">3</div>
-          </div>
-          <div className="bg-white p-4 rounded-xl shadow-md border border-teal-100">
-            <div className="text-sm text-gray-500">Prochains RDV</div>
-            <div className="text-2xl font-bold text-teal-700">5</div>
-          </div>
         </div>
 
-        {/* Tableau des patients */}
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-teal-600 text-white">
               <tr>
-                {(["code", "nom", "prenom", "naissance", "NSS"] as (keyof Patient)[]).map((key) => (
-                  <th
-                    key={key}
-                    className="py-4 px-6 text-left text-sm font-medium cursor-pointer hover:bg-teal-700 transition-colors"
-                    onClick={() => requestSort(key)}
-                  >
-                    <div className="flex items-center">
-                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortIndicator(key)}
-                    </div>
-                  </th>
-                ))}
+                <th className="py-4 px-6 text-left text-sm font-medium">ID</th>
+                <th className="py-4 px-6 text-left text-sm font-medium">Nom</th>
+                <th className="py-4 px-6 text-left text-sm font-medium">Prénom</th>
+                <th className="py-4 px-6 text-left text-sm font-medium">Naissance</th>
+                <th className="py-4 px-6 text-left text-sm font-medium">NSS</th>
                 <th className="py-4 px-6 text-sm font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredPatients.map((patient, index) => (
                 <tr
-                  key={patient.code + patient.NSS + index}
-                  className={`hover:bg-teal-50 transition-colors ${index % 2 === 0 ? "bg-white" : "bg-gray-50"}`}
+                  key={`${patient.id}-${index}`}
+                  className={`hover:bg-teal-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
                 >
                   <td className="py-4 px-6 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="bg-teal-100 text-teal-800 rounded-full w-8 h-8 flex items-center justify-center mr-3">
-                        {patient.code.charAt(1)}
-                      </div>
-                      <span className="font-medium">{patient.code}</span>
+                    <div className="bg-teal-100 text-teal-800 rounded-full w-8 h-8 flex items-center justify-center mx-auto">
+                      {patient.id}
                     </div>
                   </td>
-                  <td className="py-4 px-6 font-medium">{patient.nom}</td>
-                  <td className="py-4 px-6">{patient.prenom}</td>
-                  <td className="py-4 px-6">{patient.naissance}</td>
-                  <td className="py-4 px-6 font-mono">{patient.NSS}</td>
+                  <td className="py-4 px-6 font-medium">{patient.last_name ?? 'N/A'}</td>
+                  <td className="py-4 px-6">{patient.first_name ?? 'N/A'}</td>
+                  <td className="py-4 px-6">{formatDate(patient.date_de_naissance)}</td>
+                  <td className="py-4 px-6 font-mono">{patient.nss ?? 'N/A'}</td>
                   <td className="py-4 px-6 text-right">
                     <Link
-                      href="/"
+                      href={`/medecin/patients/${patient.id}`}
                       className="inline-block text-sm bg-teal-500 hover:bg-teal-600 text-white py-2 px-4 rounded-lg transition-colors"
                     >
                       Voir
@@ -150,28 +158,13 @@ export default function ListePatients() {
             </tbody>
           </table>
 
-          {filteredPatients.length === 0 && (
+          {filteredPatients.length === 0 && !error && (
             <div className="text-center py-12">
               <Frown className="h-16 w-16 mx-auto text-gray-400" />
               <h3 className="text-xl font-medium text-gray-700 mt-4">Aucun patient trouvé</h3>
               <p className="text-gray-500 mt-2">Essayez de modifier votre recherche</p>
             </div>
           )}
-        </div>
-
-        {/* Pagination (non fonctionnelle dans cet exemple) */}
-        <div className="flex justify-between items-center mt-6">
-          <div className="text-gray-600">
-            Affichage de 1 à {Math.min(filteredPatients.length, 10)} sur {filteredPatients.length} patients
-          </div>
-          <div className="flex space-x-2">
-            <button className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors flex items-center" disabled>
-              <ChevronLeft className="h-5 w-5 mr-1" /> Précédent
-            </button>
-            <button className="px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors flex items-center" disabled>
-              Suivant <ChevronRight className="h-5 w-5 ml-1" />
-            </button>
-          </div>
         </div>
       </div>
     </div>

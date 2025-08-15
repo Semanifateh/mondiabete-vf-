@@ -1,5 +1,17 @@
-'use client';
+/* ***********************************************************
+# Nom ........ : page.tsx
+# Description : Composant React pour le tableau de bord médical.
+#               Affiche les patients, alertes glycémiques,
+#               rendez-vous et l'évolution de l'HbA1c.
+# Auteur ..... : Semani Fateh
+# Version .... : V0.1 du 15/08/2025
+# Licence .... : Réalisé dans le cadre du cours
+#                Réalisation de programme
+# Langage .... : TypeScript (React / Next.js)
+*********************************************************** */
 
+'use client';
+// Composant principal du tableau de bord
 const Dashboard = () => {
   // Données des patients
   const patients = [

@@ -1,9 +1,23 @@
+# *******************************************************
+# Nom ......... : models/message.py
+# Rôle ........ : Modèle des des messages de la messagerie
+# Auteur ...... : Roman Rivero Stasser
+# Version ..... : V0.1 du 12/07/2025
+# Licence ..... : réalisé dans le cadre du cours de Réalisation de Programme
+# ********************************************************
+
+
+# Import
 from sqlmodel import SQLModel, Field, Relationship
 from typing import Optional, TYPE_CHECKING
 from datetime import datetime, timezone
 
+# Import pour le typage
+
 if TYPE_CHECKING:
     from .user import User
+
+# Modèle d'un message
 
 class Message(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -24,5 +38,6 @@ class Message(SQLModel, table=True):
         back_populates="received_messages", 
         sa_relationship_kwargs={"foreign_keys": "[Message.receiver_id]"}
     )
+# Remplir le modèle avec les tables externes
 
 Message.model_rebuild()

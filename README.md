@@ -1,12 +1,30 @@
-# Présentation MonDiabete
+# MonDiabète
 
-Ajouter une description
+MonDiabète est une plateforme web développée dans le cadre du cours *Réalisation de programme* à l’Université Paris 8 (Licence 2). Elle permet aux patients de suivre leur diabète et aux médecins de consulter à distance les données de santé saisies.
+
+## Fonctionnalités principales
+
+- Saisie et suivi des mesures de glycémie et autres indicateurs de santé
+- Visualisation graphique des données
+- Messagerie simple entre patients et professionnels de santé
+- Gestion de documents médicaux (ordonnances, radiographies, analyses, etc.)
+
+## Équipe et répartition des tâches
+
+- Interface patient
+- Interface médecin
+- Backend, API et base de données
+
+---
 
 ## Backend - FastAPI
 
-Backend FastAPI pour la gestion de données de donnée sécurisé entre patients et docteurs :
-Inscription, authentification avec Bcrypt et JWT, CORS.
-Enregistrement des relevés, Messagerie, Documents médicaux (radiographies, ordonnances, analyses, ...)
+Le backend est développé avec FastAPI et assure la gestion sécurisée des données. Il propose :
+
+- Inscription et authentification (Bcrypt + JWT)
+- Gestion des relevés de glycémie
+- Messagerie entre patients et médecins
+- Gestion des documents médicaux
 
 ### Arborescence du backend
 
@@ -38,65 +56,131 @@ Enregistrement des relevés, Messagerie, Documents médicaux (radiographies, ord
 │   └── utils
 │       └── utils.py
 ├── documents
-└── requirements.txt
+├── requirements.txt
+└── .env
 ```
 
 ### Prérequis
 
-Python 3.11+ (recommandé)
+- Python 3.11+
 
-### Création d'un environnement virtuel
+### Installation
 
-```
+1. Créer un environnement virtuel :
+
+```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-### Installer les dépendances
+2. Installer les dépendances :
 
-```
+```bash
 pip install --upgrade pip
 pip install -r backend/requirements.txt
 ```
 
-### Générer un SECRET_KEY
+3. Générer un `SECRET_KEY` :
 
-`openssl rand -base64 32`
+```bash
+openssl rand -base64 32
+```
 
-### Configurer le fichier .env
+4. Configurer le fichier `.env` :
 
 ```
-DATABASE_URL=sqlite:///database.db (nom de la base de donnée SQlite)
+DATABASE_URL=sqlite:///database.db
 SECRET_KEY= (Coller la clé ici)
 ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30 (Temps d'expiration des access token)
-REFRESH_TOKEN_EXPIRE_MINUTES=336 (Temps d'expiration des refresh token)
-CORS_ORIGINS=["http://localhost:3000","http://localhost:8000"] (Example de CORS pendant le développement)
-DOCUMENTS_DIR=documents (Chemin absolu ou relatif du fichier documents par défault dans backend/)
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_MINUTES=336
+CORS_ORIGINS=["http://localhost:3000","http://localhost:8000"]
+DOCUMENTS_DIR=documents
 ```
 
-### Lancement du serveur développement
+### Lancement
 
-`uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --app-dir backend`
+- Développement :
 
-Swagger UI: http://127.0.0.1:8000/docs
-ReDoc: http://127.0.0.1:8000/redoc
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --app-dir backend
+```
 
-Pour développement rapide sans CORS :
+- Production :
 
-Dans main.py modifier : `allow_origins=["*"]` et `allow_credentials=False`
+```bash
+uvicorn main:app --host 0.0.0.0 --port 80 --app-dir backend
+```
 
-### Lancement du serveur production
+Swagger UI : [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)\
+ReDoc : [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 
-`uvicorn main:app --host 0.0.0.0 --port 80 --app-dir backend`
+---
 
-## Frontend
+## Frontend - Next.js
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Le frontend est développé avec [Next.js](https://nextjs.org) et TypeScript. Il propose des interfaces distinctes pour patients et médecins.
 
-## Getting Started
+### Arborescence du frontend
 
-First, run the development server:
+```
+src
+├── app
+│   ├── favicon.ico
+│   ├── globals.css
+│   ├── layout.tsx
+│   ├── LoginForm.tsx
+│   ├── medecin
+│   │   ├── documents
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── messages
+│   │   │   └── page.tsx
+│   │   ├── page.tsx
+│   │   ├── Parametres
+│   │   │   └── page.tsx
+│   │   ├── patients
+│   │   │   ├── [id]
+│   │   │   │   └── page.tsx
+│   │   │   └── page.tsx
+│   │   └── profile
+│   │       └── page.tsx
+│   ├── page.tsx
+│   ├── patient
+│   │   ├── favicon.ico
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   ├── sections
+│   │   │   ├── Accueil.tsx
+│   │   │   ├── Aide.tsx
+│   │   │   ├── Carnet.tsx
+│   │   │   ├── Chat.tsx
+│   │   │   ├── Deconnexion.tsx
+│   │   │   ├── Documents.tsx
+│   │   │   ├── Historique.tsx
+│   │   │   ├── Medecins.tsx
+│   │   │   ├── Profil.tsx
+│   │   │   └── Statistiques.tsx
+│   │   └── Sidebar.tsx
+│   ├── README.md
+│   ├── register
+│   │   └── page.tsx
+│   └── RegisterForm.tsx
+├── components
+│   └── ui
+│       ├── accordion.tsx
+│       ├── button.tsx
+│       ├── card.tsx
+│       ├── input.tsx
+│       └── title.tsx
+└── lib
+    ├── api.ts
+    ├── auth.ts
+    └── utils.ts
+```
+
+### Lancement
 
 ```bash
 npm run dev
@@ -108,23 +192,13 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000) pour voir le résultat.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Ressources
 
-## Learn More
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Learn Next.js](https://nextjs.org/learn)
+- [Vercel Deployment](https://nextjs.org/docs/app/building-your-application/deploying)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
